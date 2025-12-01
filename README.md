@@ -7,6 +7,8 @@ A modern calendar application built with Next.js 14 that allows users to create,
 - **Monthly Calendar View** - Interactive calendar with event display
 - **Event Management** - Create, read, update, and delete events
 - **Recurring Events** - Support for daily, weekly, and monthly recurring patterns
+- **Search & Filter** - Search events by keyword and filter by date
+- **ICS Export** - Export events as standard calendar file (.ics)
 - **Responsive Design** - Works seamlessly on desktop and mobile devices
 - **Clean UI** - Professional interface with Tailwind CSS
 - **Type Safety** - Full TypeScript implementation
@@ -134,6 +136,9 @@ The application uses a single `Event` model with the following fields:
 4. **Edit Event:** Use the "Edit" button on the event detail page
 5. **Delete Event:** Use the "Delete" button to remove events
 6. **Recurring Events:** Enable the recurring option and set frequency when creating events
+7. **Search Events:** Use the search bar to find events by title or description
+8. **Filter by Date:** Select a date to see events occurring on that day
+9. **Export Calendar:** Click "Export ICS" to download events as a calendar file
 
 ## Development
 
@@ -161,7 +166,7 @@ npm start
 _Add screenshots or GIFs of the application here to showcase the UI._
 ![alt text](image.png)
 
-![alt text](image-1.png)
+![alt text](image-5.png)
 
 ![alt text](image-2.png)
 

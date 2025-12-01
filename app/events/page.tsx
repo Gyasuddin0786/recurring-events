@@ -17,7 +17,10 @@ type Event = {
 
 export default function EventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
+  const [filteredEvents, setFilteredEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateFilter, setDateFilter] = useState("");
   
   useEffect(() => {
     const fetchEvents = async () => {
@@ -37,6 +40,68 @@ export default function EventsPage() {
     fetchEvents();
   }, []);
   
+  useEffect(() => {
+    let filtered = events;
+    
+    if (searchTerm) {
+      filtered = filtered.filter(event => 
+        event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (event.description && event.description.toLowerCase().includes(searchTerm.toLowerCase()))
+      );
+    }
+    
+    if (dateFilter) {
+      const filterDate = new Date(dateFilter);
+      filtered = filtered.filter(event => {
+        const startDate = new Date(event.startDate);
+        const endDate = new Date(event.endDate);
+        return filterDate >= startDate && filterDate <= endDate;
+      });
+    }
+    
+    setFilteredEvents(filtered);
+  }, [events, searchTerm, dateFilter]);
+  
+  const generateICS = (events: Event[]) => {
+    const icsHeader = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Recurring Events Calendar//EN',
+      'CALSCALE:GREGORIAN'
+    ].join('\r\n');
+    
+    const icsFooter = 'END:VCALENDAR';
+    
+    const icsEvents = events.map(event => {
+      const startDate = new Date(event.startDate).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const endDate = new Date(event.endDate).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const now = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      
+      return [
+        'BEGIN:VEVENT',
+        `UID:${event.id}@recurring-events.com`,
+        `DTSTAMP:${now}`,
+        `DTSTART:${startDate}`,
+        `DTEND:${endDate}`,
+        `SUMMARY:${event.title}`,
+        event.description ? `DESCRIPTION:${event.description}` : '',
+        'END:VEVENT'
+      ].filter(Boolean).join('\r\n');
+    }).join('\r\n');
+    
+    return [icsHeader, icsEvents, icsFooter].join('\r\n');
+  };
+  
+  const downloadICS = (content: string, filename: string) => {
+    const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const handleDelete = async (eventId: number, eventTitle: string) => {
     if (!confirm(`Are you sure you want to delete "${eventTitle}"? This action cannot be undone.`)) return;
     
@@ -68,13 +133,55 @@ export default function EventsPage() {
             <h1 className="text-2xl font-semibold text-slate-900 mb-2">All Events</h1>
             <p className="text-slate-600">Manage your events and schedule</p>
           </div>
-          <Link href="/events/new" className="bg-slate-800 text-white px-4 py-2 rounded-md font-medium hover:bg-slate-900 transition-colors">
-            Create Event
-          </Link>
+          <div className="flex gap-3">
+            <button
+              onClick={() => {
+                const icsContent = generateICS(events);
+                downloadICS(icsContent, 'events.ics');
+              }}
+              className="bg-slate-600 text-white px-4 py-2 rounded-md font-medium hover:bg-slate-700 transition-colors"
+            >
+              Export ICS
+            </button>
+            <Link href="/events/new" className="bg-slate-800 text-white px-4 py-2 rounded-md font-medium hover:bg-slate-900 transition-colors">
+              Create Event
+            </Link>
+          </div>
         </div>
       </div>
 
-      {events.length === 0 ? (
+      <div className="bg-white p-4 rounded-md border border-slate-200 mb-4">
+        <div className="flex gap-4 items-center">
+          <div className="flex-1">
+            <input
+              type="text"
+              placeholder="Search events by title or description..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full border border-slate-300 p-2 rounded-md focus:border-slate-500 focus:outline-none text-slate-900"
+            />
+          </div>
+          <div>
+            <input
+              type="date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              className="border border-slate-300 p-2 rounded-md focus:border-slate-500 focus:outline-none text-slate-900"
+            />
+          </div>
+          <button
+            onClick={() => {
+              setSearchTerm("");
+              setDateFilter("");
+            }}
+            className="bg-slate-200 text-slate-700 px-3 py-2 rounded-md hover:bg-slate-300 transition-colors"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+
+      {filteredEvents.length === 0 ? (
         <div className="bg-white p-8 rounded-md border border-slate-200 text-center">
           <h3 className="text-lg font-medium text-slate-700 mb-2">No events yet</h3>
           <p className="text-slate-500 mb-4">Create your first event to get started</p>
@@ -84,7 +191,7 @@ export default function EventsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {events.map((ev: Event) => (
+          {filteredEvents.map((ev: Event) => (
             <div key={ev.id} className="bg-white p-4 rounded-md border border-slate-200 hover:border-slate-300 transition-colors">
               <div className="flex justify-between items-start">
                 <div className="flex-1">
