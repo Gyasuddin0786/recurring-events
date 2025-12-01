@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  isRecurring Boolean  @default(false)
+  frequency   String?  // "daily" | "weekly" | "monthly"
+  daysOfWeek  String?  // JSON string like '["Mon","Wed"]' for weekly recurrence
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
