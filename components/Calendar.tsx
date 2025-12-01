@@ -63,19 +63,22 @@ export default function Calendar({ events }: { events: EventModel[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center bg-white p-4 rounded-md border border-slate-200">
-        <div className="flex gap-3 items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-md border border-slate-200 gap-4">
+        <div className="flex gap-2 items-center">
           <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="px-3 py-2 bg-slate-700 text-white rounded-md hover:bg-slate-800 transition-colors text-sm">← Prev</button>
           <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="px-3 py-2 bg-slate-700 text-white rounded-md hover:bg-slate-800 transition-colors text-sm">Next →</button>
         </div>
-        <h2 className="text-xl font-semibold text-slate-900">{format(currentMonth, "MMMM yyyy")}</h2>
-        <div />
+        <h2 className="text-lg sm:text-xl font-semibold text-slate-900 text-center">{format(currentMonth, "MMMM yyyy")}</h2>
+        <div className="hidden sm:block" />
       </div>
 
       <div className="bg-white rounded-md border border-slate-200 overflow-hidden">
         <div className="grid grid-cols-7 gap-0 bg-slate-50">
-          {["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map(d => (
-            <div key={d} className="p-3 text-center font-medium text-slate-700 border-r border-slate-200 last:border-r-0 text-sm">{d}</div>
+          {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d, i) => (
+            <div key={d} className="p-2 sm:p-3 text-center font-medium text-slate-700 border-r border-slate-200 last:border-r-0 text-xs sm:text-sm">
+              <span className="hidden sm:inline">{["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][i]}</span>
+              <span className="sm:hidden">{d}</span>
+            </div>
           ))}
         </div>
 

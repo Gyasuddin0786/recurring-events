@@ -126,24 +126,24 @@ export default function EventsPage() {
     </div>
   );
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="bg-white p-6 rounded-md border border-slate-200 mb-6">
-        <div className="flex justify-between items-center">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6">
+      <div className="bg-white p-4 sm:p-6 rounded-md border border-slate-200 mb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-slate-900 mb-2">All Events</h1>
-            <p className="text-slate-600">Manage your events and schedule</p>
+            <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 mb-2">All Events</h1>
+            <p className="text-slate-600 text-sm sm:text-base">Manage your events and schedule</p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
             <button
               onClick={() => {
                 const icsContent = generateICS(events);
                 downloadICS(icsContent, 'events.ics');
               }}
-              className="bg-slate-600 text-white px-4 py-2 rounded-md font-medium hover:bg-slate-700 transition-colors"
+              className="bg-slate-600 text-white px-4 py-2 rounded-md font-medium hover:bg-slate-700 transition-colors text-sm"
             >
               Export ICS
             </button>
-            <Link href="/events/new" className="bg-slate-800 text-white px-4 py-2 rounded-md font-medium hover:bg-slate-900 transition-colors">
+            <Link href="/events/new" className="bg-slate-800 text-white px-4 py-2 rounded-md font-medium hover:bg-slate-900 transition-colors text-center text-sm">
               Create Event
             </Link>
           </div>
@@ -151,33 +151,33 @@ export default function EventsPage() {
       </div>
 
       <div className="bg-white p-4 rounded-md border border-slate-200 mb-4">
-        <div className="flex gap-4 items-center">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center">
           <div className="flex-1">
             <input
               type="text"
-              placeholder="Search events by title or description..."
+              placeholder="Search events..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full border border-slate-300 p-2 rounded-md focus:border-slate-500 focus:outline-none text-slate-900"
+              className="w-full border border-slate-300 p-2 rounded-md focus:border-slate-500 focus:outline-none text-slate-900 text-sm"
             />
           </div>
-          <div>
+          <div className="flex gap-2">
             <input
               type="date"
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              className="border border-slate-300 p-2 rounded-md focus:border-slate-500 focus:outline-none text-slate-900"
+              className="border border-slate-300 p-2 rounded-md focus:border-slate-500 focus:outline-none text-slate-900 text-sm flex-1 sm:flex-none"
             />
+            <button
+              onClick={() => {
+                setSearchTerm("");
+                setDateFilter("");
+              }}
+              className="bg-slate-200 text-slate-700 px-3 py-2 rounded-md hover:bg-slate-300 transition-colors text-sm"
+            >
+              Clear
+            </button>
           </div>
-          <button
-            onClick={() => {
-              setSearchTerm("");
-              setDateFilter("");
-            }}
-            className="bg-slate-200 text-slate-700 px-3 py-2 rounded-md hover:bg-slate-300 transition-colors"
-          >
-            Clear
-          </button>
         </div>
       </div>
 
@@ -193,41 +193,41 @@ export default function EventsPage() {
         <div className="space-y-4">
           {filteredEvents.map((ev: Event) => (
             <div key={ev.id} className="bg-white p-4 rounded-md border border-slate-200 hover:border-slate-300 transition-colors">
-              <div className="flex justify-between items-start">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-lg font-medium text-slate-900">{ev.title}</h3>
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
+                    <h3 className="text-base sm:text-lg font-medium text-slate-900 truncate">{ev.title}</h3>
                     {ev.isRecurring && (
-                      <span className="bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded-sm">
+                      <span className="bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded-sm self-start">
                         {ev.frequency}
                       </span>
                     )}
                   </div>
                   {ev.description && (
-                    <p className="text-slate-600 mb-3 text-sm">{ev.description}</p>
+                    <p className="text-slate-600 mb-3 text-sm line-clamp-2">{ev.description}</p>
                   )}
-                  <div className="flex items-center gap-4 text-sm text-slate-500">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-xs sm:text-sm text-slate-500">
                     <span>{format(new Date(ev.startDate), "MMM d, yyyy")}</span>
-                    <span>→</span>
+                    <span className="hidden sm:inline">→</span>
                     <span>{format(new Date(ev.endDate), "MMM d, yyyy")}</span>
                   </div>
                 </div>
-                <div className="flex gap-2 ml-4">
+                <div className="flex flex-row sm:flex-col lg:flex-row gap-2 w-full sm:w-auto">
                   <Link 
                     href={`/events/${ev.id}`} 
-                    className="bg-slate-100 text-slate-700 px-3 py-2 rounded-md text-sm hover:bg-slate-200 transition-colors"
+                    className="bg-slate-100 text-slate-700 px-3 py-2 rounded-md text-xs sm:text-sm hover:bg-slate-200 transition-colors text-center flex-1 sm:flex-none"
                   >
                     View
                   </Link>
                   <Link 
                     href={`/events/${ev.id}/edit`} 
-                    className="bg-slate-100 text-slate-700 px-3 py-2 rounded-md text-sm hover:bg-slate-200 transition-colors"
+                    className="bg-slate-100 text-slate-700 px-3 py-2 rounded-md text-xs sm:text-sm hover:bg-slate-200 transition-colors text-center flex-1 sm:flex-none"
                   >
                     Edit
                   </Link>
                   <button 
                     onClick={() => handleDelete(ev.id, ev.title)}
-                    className="bg-red-50 text-red-700 px-3 py-2 rounded-md text-sm hover:bg-red-100 transition-colors"
+                    className="bg-red-50 text-red-700 px-3 py-2 rounded-md text-xs sm:text-sm hover:bg-red-100 transition-colors flex-1 sm:flex-none"
                   >
                     Delete
                   </button>
